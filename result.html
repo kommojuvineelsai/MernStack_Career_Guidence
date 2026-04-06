@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Recommendation - Step 4</title>
+
+<style>
+:root {
+    --primary: #6366f1;
+    --primary-hover: #4f46e5;
+    --success: #10b981;
+    --bg-dark: #0f172a;
+    --card-bg: rgba(30, 41, 59, 0.7);
+    --info-bg: rgba(15, 23, 42, 0.6);
+    --text-main: #f8fafc;
+    --text-dim: #94a3b8;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: 'Inter', sans-serif;
+    background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-main);
+}
+
+.container {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 2rem;
+    border-radius: 1.5rem;
+    width: 100%;
+    max-width: 550px;
+    text-align: center;
+}
+
+.steps {
+    color: var(--primary);
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+#output {
+    background: var(--info-bg);
+    padding: 1.5rem;
+    border-radius: 1rem;
+    margin-bottom: 2rem;
+}
+
+button {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-go { background: var(--primary); color: white; }
+.btn-logout { background: #ef4444; color: white; }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+<span class="steps">Step 4: Your Career Report</span>
+<h2>Recommended Path</h2>
+
+<div id="output">Loading...</div>
+
+<button class="btn-go" onclick="go()">Find Colleges</button>
+<button class="btn-logout" onclick="logout()">Logout</button>
+</div>
+
+<script>
+async function load(){
+
+const username = localStorage.getItem("username");
+
+if(!username){
+    alert("Please login again");
+    window.location = "login.html";
+    return;
+}
+
+const userRes = await fetch("http://localhost:3000/profile/" + username);
+const user = await userRes.json();
+
+// 🔥 IMPORTANT FIX
+localStorage.setItem("interest", user.interest);
+
+const recRes = await fetch("http://localhost:3000/recommend/" + user.interest);
+const data = await recRes.json();
+
+// Save colleges safely
+localStorage.setItem("colleges", JSON.stringify(data.colleges || []));
+
+document.getElementById("output").innerHTML = `
+<p><b>Course:</b> ${data.path}</p>
+<p><b>Career:</b> ${data.job}</p>
+<p><b>Next Step:</b> ${data.next}</p>
+<p><b>Salary:</b> ${data.salary}</p>
+`;
+}
+
+// Safe navigation
+function go(){
+const colleges = localStorage.getItem("colleges");
+
+if(!colleges){
+    alert("Please wait...");
+    return;
+}
+
+window.location = "colleges.html";
+}
+
+function logout(){
+localStorage.clear();
+window.location = "login.html";
+}
+
+load();
+</script>
+
+</body>
+</html>

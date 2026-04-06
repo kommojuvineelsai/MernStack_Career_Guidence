@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top Colleges - Step 5</title>
+
+<style>
+:root {
+    --primary: #6366f1;
+    --primary-hover: #4f46e5;
+    --danger: #ef4444;
+    --bg-dark: #0f172a;
+    --card-bg: rgba(30, 41, 59, 0.7);
+    --input-bg: rgba(15, 23, 42, 0.6);
+    --text-main: #f8fafc;
+    --text-dim: #94a3b8;
+    --item-bg: #161e2e;
+    --location-color: #818cf8;
+    --salary-color: #34d399;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: 'Inter', sans-serif;
+    background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-main);
+}
+
+.container {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 2rem;
+    border-radius: 1.5rem;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+}
+
+.steps {
+    font-size: 0.85rem;
+    color: var(--primary);
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+h2 {
+    margin-bottom: 1.5rem;
+}
+
+.search-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+input {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: var(--input-bg);
+    color: white;
+}
+
+#list {
+    list-style: none;
+    padding: 0;
+    margin-top: 15px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* CARD */
+#list li {
+    background: var(--item-bg);
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+/* CARD HOVER */
+#list li:hover {
+    transform: translateY(-3px) scale(1.02);
+    border: 1px solid var(--primary);
+    box-shadow: 0 0 15px rgba(99,102,241,0.4);
+}
+
+/* COLLEGE NAME */
+#list b a {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 1.1rem;
+}
+
+/* LINK HOVER */
+#list b a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+/* TEXT */
+.loc-text {
+    color: var(--location-color);
+    font-size: 0.85rem;
+}
+
+.sal-text {
+    color: var(--salary-color);
+    font-size: 0.85rem;
+}
+
+.divider {
+    color: var(--text-dim);
+    margin: 0 5px;
+}
+
+button {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: #ef4444;
+    color: white;
+    cursor: pointer;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+<span class="steps">Step 5: Explore Colleges</span>
+<h2>Top Colleges</h2>
+
+<div class="search-box">
+    <input id="search" placeholder="Search college..." onkeyup="filter()">
+    <input id="loc" placeholder="Filter by location..." onkeyup="filter()">
+</div>
+
+<ul id="list"></ul>
+
+<button onclick="logout()">Logout</button>
+</div>
+
+<script>
+let interest = localStorage.getItem("interest");
+
+// ✅ FIX: fallback if not set
+if(!interest){
+    interest = "mpc"; // default for testing
+    localStorage.setItem("interest","mpc");
+}
+
+async function load(){
+console.log("Interest:", interest);
+
+const res = await fetch(`http://localhost:3000/recommend/${interest}`);
+const data = await res.json();
+
+console.log("API DATA:", data);
+
+
+if(!data.colleges || data.colleges.length === 0){
+    document.getElementById("list").innerHTML = 
+    "<li style='text-align:center;'>No colleges found</li>";
+    return;
+}
+
+localStorage.setItem("colleges", JSON.stringify(data.colleges));
+show(data.colleges);
+}
+
+const list = document.getElementById("list");
+
+function show(data){
+list.innerHTML="";
+
+if(!data || data.length === 0){
+    list.innerHTML = "<li>No colleges found</li>";
+    return;
+}
+
+data.forEach(c=>{
+
+// ✅ SAFE LINK (MAIN FIX)
+const link = c.link ? c.link : "https://www.google.com/search?q=" + c.name;
+
+list.innerHTML+=`
+<li onclick="openLink('${link}')">
+<b>
+<a href="${link}" target="_blank">
+${c.name}
+</a>
+</b>
+<span class="loc-text">${c.location}</span>
+<span class="divider">•</span>
+<span class="sal-text">Avg: ${c.package}</span>
+</li>
+`;
+});
+}
+
+function openLink(link){
+window.open(link, "_blank");
+}
+
+function openLink(link){
+if(!link){
+    alert("Link not available");
+    return;
+}
+window.open(link, "_blank");
+}
+
+function logout(){
+localStorage.clear();
+window.location="login.html";
+}
+
+load();
+</script>
+
+</body>
+</html>
